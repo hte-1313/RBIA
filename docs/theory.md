@@ -47,70 +47,61 @@ No claim is made that established Bayesian identities, Gaussian probability theo
 
 Let
 
-$$
+```math
 K,D,E\in\mathbb N_{>0}
-$$
+```
 
-denote the numbers of candidate historical hypotheses, observable features and historical events, respectively.
+denote the numbers of candidate historical hypotheses, observable features and historical events, respectively (the event count is needed only when constructing exponential means).
 
 Define the finite historical hypothesis space
 
-$$
+```math
 \mathcal H=\{H_1,H_2,\ldots,H_K\}
-$$
+```
 
 and the observation space
 
-$$
+```math
 \mathcal X=\mathbb R^D.
-$$
+```
 
 The probability simplex is defined by
 
-$$
-\Delta_{K-1}
-=
-\left\{
-p\in[0,1]^K:
-\sum_{h=1}^{K}p_h=1
-\right\}.
-$$
+```math
+\Delta_{K-1}=\left\{p\in[0,1]^K:\sum_{h=1}^{K}p_h=1\right\}.
+```
 
 The historical forward operator is
 
-$$
+```math
 \mathcal F:\mathcal H\longrightarrow\mathcal X
-$$
+```
 
 with
 
-$$
+```math
 \mathcal F(H_h)=m_h.
-$$
+```
 
-Here, $m_h$ denotes the expected observation vector associated with historical hypothesis $H_h$.
+Here, $`m_h`$ denotes the expected observation vector associated with historical hypothesis $`H_h`$; vectors are taken as columns unless stated otherwise.
 
 The stochastic observation model is
 
-$$
+```math
 X=\mathcal F(H)+\varepsilon.
-$$
+```
 
 The inverse problem is to determine a probability distribution over the candidate historical space conditional on an observed feature vector.
 
 Define the Bayesian inverse operator
 
-$$
-\mathcal B(x_O)
-=
-\left(
-P(H=H_h\mid X_O=x_O)
-\right)_{h=1}^{K}
-\in\Delta_{K-1}.
-\tag{1}
-$$
+```math
+\mathcal B(x_O)=\left(P(H=H_h\mid X_O=x_O)\right)_{h=1}^{K}\in\Delta_{K-1}.
+```
 
-Here, $O$ denotes the observed-feature indices and $P_O$ denotes the corresponding coordinate projection.
+**Equation (1).**
+
+Here, $`O`$ denotes the observed-feature indices and $`P_O`$ denotes the corresponding coordinate projection. The projected mean is $`m_{h,O}=P_Om_h`$. The prior $`\pi\in\Delta_{K-1}`$ has nonempty positive support $`S_\pi=\{h:\pi_h>0\}`$.
 
 The inverse operator is generally a probability kernel rather than a deterministic inverse function.
 
@@ -126,69 +117,57 @@ Each observation row possesses its own latent historical hypothesis. Observed ti
 
 **Status: Implemented forward law; derived differential equation interpretation**
 
-Let $I_{ej}(t)$ denote the signed measurable imprint of event $e$ on feature $j$ at elapsed time $t$.
+Let $`I_{ej}(t)`$ denote the signed measurable imprint of event $`e`$ on feature $`j`$ at elapsed time $`t`$.
 
 Assume first-order autonomous exponential decay:
 
-$$
-\frac{dI_{ej}}{dt}
-=
--\lambda_e I_{ej},
-\qquad
-\lambda_e\geq0.
-$$
+```math
+\frac{dI_{ej}}{dt}=-\lambda_e I_{ej},\qquad \lambda_e\geq0.
+```
 
 The initial condition is
 
-$$
+```math
 I_{ej}(0)=s_ea_{ej}.
-$$
+```
 
 Here:
 
-- $s_e$ is the nonnegative event strength.
-- $a_{ej}$ is the signed event signature.
-- $\lambda_e$ is the nonnegative decay parameter.
+- $`s_e`$ is the nonnegative event strength.
+- $`a_{ej}`$ is the signed event signature.
+- $`\lambda_e`$ is the nonnegative decay parameter.
 
 The unique solution is
 
-$$
-\boxed{
-I_{ej}(t)=s_ea_{ej}e^{-\lambda_e t}
-}
-\tag{2}
-$$
+```math
+I_{ej}(t)=s_ea_{ej}e^{-\lambda_e t}.
+```
+
+**Equation (2).**
 
 The exponential attenuation function satisfies the semigroup property
 
-$$
-e^{-\lambda_e(t+u)}
-=
-e^{-\lambda_e t}e^{-\lambda_e u}.
-$$
+```math
+e^{-\lambda_e(t+u)}=e^{-\lambda_e t}e^{-\lambda_e u}.
+```
 
 For a nonzero initial imprint and strictly positive decay rate, the imprint half-life satisfies
 
-$$
-\boxed{
-t_{1/2}=\frac{\ln 2}{\lambda_e}
-}
-$$
+```math
+t_{1/2}=\frac{\ln 2}{\lambda_e}.
+```
 
 The limiting behaviour is
 
-$$
-\lim_{t\to\infty}I_{ej}(t)=0,
-\qquad \lambda_e>0.
-$$
+```math
+\lim_{t\to\infty}I_{ej}(t)=0,\qquad \lambda_e>0.
+```
 
 For persistent imprints,
 
-$$
-\lambda_e=0
-\implies
-I_{ej}(t)=I_{ej}(0).
-$$
+```math
+\lambda_e=0\implies I_{ej}(t)=I_{ej}(0).
+```
 
 Exponential decay is a modelling assumption. Its mathematical derivation does not establish that every historical physical process follows this dynamical law.
 
@@ -202,78 +181,63 @@ Exponential decay is a modelling assumption. Its mathematical derivation does no
 
 Define the baseline vector
 
-$$
+```math
 b\in\mathbb R^D.
-$$
+```
 
 Define the signed event signature matrix
 
-$$
+```math
 A=(a_{ej})\in\mathbb R^{E\times D}.
-$$
+```
 
 Define the historical event-strength matrix
 
-$$
+```math
 S=(s_{he})\in\mathbb R_{\geq0}^{K\times E}
-$$
+```
 
 and the candidate event-age matrix
 
-$$
+```math
 T=(t_{he})\in\mathbb R_{\geq0}^{K\times E}.
-$$
+```
 
 The decay vector is
 
-$$
-\lambda=(\lambda_1,\ldots,\lambda_E)
-\in\mathbb R_{\geq0}^{E}.
-$$
+```math
+\lambda=(\lambda_1,\ldots,\lambda_E)\in\mathbb R_{\geq0}^{E}.
+```
 
-Under additive superposition of historical imprints, the expected value of feature $j$ under history $h$ is
+Under additive superposition of historical imprints, the expected value of feature $`j`$ under history $`h`$ is
 
-$$
-\boxed{
-m_{hj}
-=
-b_j+
-\sum_{e=1}^{E}
-s_{he}a_{ej}
-\exp(-\lambda_e t_{he})
-}
-\tag{3}
-$$
+```math
+m_{hj}=b_j+\sum_{e=1}^{E}s_{he}a_{ej}\exp(-\lambda_e t_{he}).
+```
+
+**Equation (3).**
 
 The complete historical mean matrix is
 
-$$
+```math
 M=(m_{hj})\in\mathbb R^{K\times D}.
-$$
+```
 
 Boundary conditions include:
 
-$$
-s_{he}=0
-\implies
-s_{he}a_{ej}e^{-\lambda_e t_{he}}=0,
-$$
+```math
+s_{he}=0\implies s_{he}a_{ej}e^{-\lambda_e t_{he}}=0,
+```
 
-$$
-t_{he}=0
-\implies
-s_{he}a_{ej}e^{-\lambda_e t_{he}}
-=s_{he}a_{ej},
-$$
+```math
+t_{he}=0\implies s_{he}a_{ej}e^{-\lambda_e t_{he}}=s_{he}a_{ej},
+```
 
 and
 
-$$
-\lambda_e=0
-\implies
-s_{he}a_{ej}e^{-\lambda_e t_{he}}
-=s_{he}a_{ej}.
-$$
+```math
+\lambda_e=0\implies s_{he}a_{ej}e^{-\lambda_e t_{he}}=s_{he}a_{ej}.
+```
 
 Zero strength represents an absent event. Zero decay represents a persistent imprint.
 
@@ -281,7 +245,7 @@ A scalar decay parameter is broadcast across events. Omitted event strengths are
 
 Signed signatures permit opposing historical effects. Additive superposition excludes explicit interactions and order-dependent effects between events.
 
-Users may construct the expected observation matrix through `exponential_means` or supply $M$ directly.
+Users may construct the expected observation matrix through `exponential_means` or supply $`M`$ directly.
 
 **[Complete forward operator derivation, dimensional analysis and boundary condition proofs](proofs/03-forward-operator.md)**
 
@@ -293,112 +257,81 @@ Users may construct the expected observation matrix through `exponential_means` 
 
 Define the diagonal decay matrix
 
-$$
-\Lambda
-=
-\operatorname{diag}
-(\lambda_1,\ldots,\lambda_E).
-$$
+```math
+\Lambda=\mathrm{diag}(\lambda_1,\ldots,\lambda_E).
+```
 
-Let $\odot$ denote the Hadamard product and let the exponential act elementwise.
+Let $`\odot`$ denote the Hadamard product and let the exponential act elementwise.
 
 Define the attenuation matrix
 
-$$
+```math
 W=S\odot\exp(-T\Lambda).
-$$
+```
 
 The historical forward operator admits the matrix representation
 
-$$
-\boxed{
-M=\mathbf1_Kb^\top+WA
-}
-\tag{4}
-$$
+```math
+M=\mathbf{1}_K b^\top+WA.
+```
 
-or equivalently,
+**Equation (4).**
 
-$$
-\boxed{
-M
-=
-\mathbf1_Kb^\top+
-\left[S\odot\exp(-T\Lambda)\right]A.
-}
-$$
+Equivalently,
+
+```math
+M=\mathbf{1}_K b^\top+[S\odot\exp(-T\Lambda)]A.
+```
 
 ### 4.1 Rank Bound
 
 Since
 
-$$
-M-\mathbf1_Kb^\top=WA,
-$$
+```math
+M-\mathbf{1}_K b^\top=WA,
+```
 
 the rank inequality gives
 
-$$
-\operatorname{rank}(WA)
-\leq
-\min\{
-\operatorname{rank}(W),
-\operatorname{rank}(A)
-\}.
-$$
+```math
+\mathrm{rank}(WA)\leq\min\{\mathrm{rank}(W),\mathrm{rank}(A)\}.
+```
 
 Consequently,
 
-$$
-\boxed{
-\operatorname{rank}
-(M-\mathbf1_Kb^\top)
-\leq
-\min(K,E,D)
-}
-\tag{5}
-$$
+```math
+\mathrm{rank}(M-\mathbf{1}_K b^\top)\leq\min(K,E,D).
+```
+
+**Equation (5).**
 
 The historical variation is confined to the subspace generated by the event signatures.
 
-Increasing the number of candidate histories does not necessarily increase the number of independently distinguishable historical imprint directions.
+Increasing the number of candidate histories does not necessarily increase the number of independently observable imprint directions. The rank does not, however, bound the number of distinct discrete histories: arbitrarily many distinct means may lie on one line.
 
 ### 4.2 Differential Sensitivity
 
 The forward operator has the following analytic partial derivatives:
 
-$$
-\frac{\partial m_{hj}}
-{\partial s_{he}}
-=
-a_{ej}e^{-\lambda_e t_{he}},
-$$
+```math
+\frac{\partial m_{hj}}{\partial s_{he}}=a_{ej}e^{-\lambda_e t_{he}},
+```
 
-$$
-\frac{\partial m_{hj}}
-{\partial t_{he}}
-=
--\lambda_e s_{he}a_{ej}
-e^{-\lambda_e t_{he}},
-$$
+```math
+\frac{\partial m_{hj}}{\partial t_{he}}=-\lambda_e s_{he}a_{ej}e^{-\lambda_e t_{he}},
+```
 
-$$
-\frac{\partial m_{hj}}
-{\partial\lambda_e}
-=
--t_{he}s_{he}a_{ej}
-e^{-\lambda_e t_{he}},
-$$
+```math
+\frac{\partial m_{hj}}{\partial\lambda_e}=-t_{he}s_{he}a_{ej}e^{-\lambda_e t_{he}},
+```
 
-$$
-\frac{\partial m_{hj}}
-{\partial a_{ej}}
-=
-s_{he}e^{-\lambda_e t_{he}}.
-\tag{6}
-$$
+```math
+\frac{\partial m_{hj}}{\partial a_{ej}}=s_{he}e^{-\lambda_e t_{he}}.
+```
 
-These derivatives characterise the sensitivity of the mathematical forward model to its parameters.
+**Equations (6).**
+
+These derivatives characterise the sensitivity of the mathematical forward model to its parameters. At nonnegative-domain boundaries use one-sided derivatives, or derivatives of the smooth extension.
 
 They do not constitute an implemented automatic parameter estimation or differentiation API, nor do they describe derivatives of the truncated floating-point implementation.
 
@@ -410,109 +343,71 @@ They do not constitute an implemented automatic parameter estimation or differen
 
 **Status: Implemented**
 
-Assume that conditional on history $H_h$,
+Assume that conditional on history $`H_h`$,
 
-$$
-X\mid H_h
-\sim
-\mathcal N_D(m_h,\Sigma),
-$$
+```math
+X\mid H_h\sim\mathcal N_D(m_h,\Sigma),
+```
 
 where
 
-$$
-\Sigma
-=
-\operatorname{diag}
-(\sigma_1^2,\ldots,\sigma_D^2),
-\qquad
-\sigma_j>0.
-\tag{7}
-$$
+```math
+\Sigma=\mathrm{diag}(\sigma_1^2,\ldots,\sigma_D^2),\qquad \sigma_j>0.
+```
 
-The covariance matrix is shared across all candidate histories.
+**Equation (7).**
+
+The covariance matrix is shared across all candidate histories. Independent entities are assumed in the generative model; the inference API evaluates each row separately.
 
 The determinant is
 
-$$
-|\Sigma|
-=
-\prod_{j=1}^{D}\sigma_j^2.
-$$
+```math
+|\Sigma|=\prod_{j=1}^{D}\sigma_j^2.
+```
 
 The inverse covariance matrix is
 
-$$
-\Sigma^{-1}
-=
-\operatorname{diag}
-\left(
-\sigma_1^{-2},\ldots,\sigma_D^{-2}
-\right).
-$$
+```math
+\Sigma^{-1}=\mathrm{diag}(\sigma_1^{-2},\ldots,\sigma_D^{-2}).
+```
 
 The multivariate Gaussian likelihood is
 
-$$
-f(x\mid H_h)
-=
-\frac{
-\exp\left[
--\frac12
-(x-m_h)^\top\Sigma^{-1}(x-m_h)
-\right]
-}{
-(2\pi)^{D/2}|\Sigma|^{1/2}
-}.
-$$
+```math
+f(x\mid H_h)=\frac{\exp[-\frac{1}{2}(x-m_h)^\top\Sigma^{-1}(x-m_h)]}{(2\pi)^{D/2}|\Sigma|^{1/2}}.
+```
 
-For observed-feature indices $O$, define the squared standardised residual distance
+For observed-feature indices $`O`$, define the squared standardised residual distance
 
-$$
-q_h(x_O)
-=
-\sum_{j\in O}
-\left(
-\frac{x_j-m_{hj}}{\sigma_j}
-\right)^2.
-$$
+```math
+q_h(x_O)=\sum_{j\in O}\left(\frac{x_j-m_{hj}}{\sigma_j}\right)^2.
+```
 
 The observed-data likelihood becomes
 
-$$
-\boxed{
-L_h(x_O)
-=
-(2\pi)^{-|O|/2}
-\left(
-\prod_{j\in O}\sigma_j^{-1}
-\right)
-\exp\left(-\frac{q_h}{2}\right)
-}
-\tag{8}
-$$
+```math
+L_h(x_O)=(2\pi)^{-|O|/2}\left(\prod_{j\in O}\sigma_j^{-1}\right)\exp\left(-\frac{q_h}{2}\right).
+```
+
+**Equation (8).**
 
 ### 5.1 Whitening Transformation
 
-Define
+Define $`\Sigma_O`$ as the principal covariance submatrix indexed by the observed coordinates. For a nonempty mask, define
 
-$$
-z=\Sigma_O^{-1/2}x_O,
-\qquad
-\nu_h=\Sigma_O^{-1/2}m_{h,O}.
-$$
+```math
+z=\Sigma_O^{-1/2}x_O,\qquad \nu_h=\Sigma_O^{-1/2}m_{h,O}.
+```
 
 Then
 
-$$
-q_h
-=
-\left\|z-\nu_h\right\|_2^2.
-$$
+```math
+q_h=\left\|z-\nu_h\right\|_2^2.
+```
 
 Thus the squared Mahalanobis distance becomes a squared Euclidean distance under whitening.
 
-The shared diagonal covariance assumption is essential to the current likelihood simplification.
+The shared covariance permits cancellation of Gaussian normalising factors; diagonality additionally allows the coordinatewise likelihood computation.
 
 History-dependent covariance and correlated measurement errors are not supported by RBIA v0.1.3.
 
@@ -526,108 +421,83 @@ History-dependent covariance and correlated measurement errors are not supported
 
 Let
 
-$$
-w_h\geq0,
-\qquad
-\sum_{h=1}^{K}w_h>0
-$$
+```math
+w_h\geq0,\qquad \sum_{h=1}^{K}w_h>0
+```
 
 denote the unnormalised prior weights.
 
 The normalised prior distribution is
 
-$$
-\pi_h
-=
-\frac{w_h}{\sum_{g=1}^{K}w_g}.
-$$
+```math
+\pi_h=\frac{w_h}{\sum_{g=1}^{K}w_g}.
+```
 
 For omitted prior weights,
 
-$$
-\pi_h=\frac1K.
-$$
+```math
+\pi_h=\frac{1}{K}.
+```
 
 The marginal evidence density is
 
-$$
-f(x_O)
-=
-\sum_{g=1}^{K}
-\pi_gL_g(x_O).
-$$
+```math
+f(x_O)=\sum_{g=1}^{K}\pi_gL_g(x_O).
+```
 
 Bayes' theorem gives
 
-$$
-P(H_h\mid x_O)
-=
-\frac{
-\pi_hL_h(x_O)
-}{
-\sum_{g=1}^{K}
-\pi_gL_g(x_O)
-}.
-$$
+```math
+P(H_h\mid x_O)=\frac{\pi_hL_h(x_O)}{\sum_{g=1}^{K}\pi_gL_g(x_O)}.
+```
 
 Since the Gaussian normalisation factors are shared across histories, they cancel.
 
 The resulting fundamental posterior equation is
 
-$$
-\boxed{
-p_h(x_O)
-=
-\frac{
-\pi_h\exp(-q_h/2)
-}{
-\sum_{g=1}^{K}
-\pi_g\exp(-q_g/2)
-}
-}
-\tag{9}
-$$
+```math
+p_h(x_O)=\frac{\pi_h\exp(-q_h/2)}{\sum_{g=1}^{K}\pi_g\exp(-q_g/2)}.
+```
+
+**Equation (9).**
 
 ### 6.1 Posterior Existence
 
 For every finite observed vector and valid model specification,
 
-$$
-\sum_{g=1}^{K}
-\pi_g\exp(-q_g/2)>0.
-$$
+```math
+\sum_{g=1}^{K}\pi_g\exp(-q_g/2)>0.
+```
 
-Therefore, the density-based posterior formula is well-defined.
+Therefore, the density-based posterior formula is well-defined pointwise; conditional probability kernels in general are unique only almost everywhere. Conditioning on a continuous observation uses this density-ratio version, not division by the probability of a point event.
 
 ### 6.2 Posterior Normalisation
 
-$$
+```math
 \sum_{h=1}^{K}p_h(x_O)=1.
-$$
+```
 
 ### 6.3 Posterior Nonnegativity
 
-$$
+```math
 0\leq p_h(x_O)\leq1.
-$$
+```
 
 ### 6.4 Prior Scaling Invariance
 
-For any constant $c>0$,
+For any constant $`c>0`$,
 
-$$
+```math
 w_h'=cw_h
-$$
+```
 
 produces the same normalised prior and posterior distribution in exact arithmetic.
 
 ### 6.5 Zero-Prior Exclusion
 
-$$
-\pi_h=0
-\implies
-p_h(x_O)=0.
-$$
+```math
+\pi_h=0\implies p_h(x_O)=0.
+```
 
 Consequently, a history assigned zero prior probability cannot acquire positive posterior probability through observational evidence under the specified model.
 
@@ -643,41 +513,23 @@ The posterior is conditional on the supplied finite candidate space. Unlisted hi
 
 For two candidate histories with positive prior probabilities,
 
-$$
-\frac{p_a}{p_b}
-=
-\frac{\pi_a}{\pi_b}
-\exp\left(
-\frac{q_b-q_a}{2}
-\right).
-$$
+```math
+\frac{p_a}{p_b}=\frac{\pi_a}{\pi_b}\exp\left(\frac{q_b-q_a}{2}\right).
+```
 
 Taking natural logarithms,
 
-$$
-\log\frac{p_a}{p_b}
-=
-\log\frac{\pi_a}{\pi_b}
-+
-\frac{q_b-q_a}{2}.
-$$
+```math
+\log\frac{p_a}{p_b}=\log\frac{\pi_a}{\pi_b}+\frac{q_b-q_a}{2}.
+```
 
 Expanding the Gaussian quadratic forms yields
 
-$$
-\boxed{
-\log\frac{p_a}{p_b}
-=
-\log\frac{\pi_a}{\pi_b}
-+
-(m_{a,O}-m_{b,O})^\top
-\Sigma_O^{-1}
-\left(
-x_O-\frac{m_{a,O}+m_{b,O}}{2}
-\right)
-}
-\tag{10}
-$$
+```math
+\log\frac{p_a}{p_b}=\log\frac{\pi_a}{\pi_b}+(m_{a,O}-m_{b,O})^\top\Sigma_O^{-1}\left(x_O-\frac{m_{a,O}+m_{b,O}}{2}\right).
+```
+
+**Equation (10).**
 
 The posterior log-odds are affine functions of the observed vector.
 
@@ -685,51 +537,39 @@ The posterior log-odds are affine functions of the observed vector.
 
 The pairwise boundary satisfies
 
-$$
+```math
 p_a=p_b.
-$$
+```
 
 Equivalently,
 
-$$
-(m_{a,O}-m_{b,O})^\top
-\Sigma_O^{-1}
-\left(
-x_O-\frac{m_{a,O}+m_{b,O}}{2}
-\right)
-=
--\log\frac{\pi_a}{\pi_b}.
-$$
+```math
+(m_{a,O}-m_{b,O})^\top\Sigma_O^{-1}\left(x_O-\frac{m_{a,O}+m_{b,O}}{2}\right)=-\log\frac{\pi_a}{\pi_b}.
+```
 
-For distinct observed means, this defines a hyperplane.
+For distinct observed means, this defines a hyperplane. A multiclass decision region is the intersection of the corresponding pairwise preference regions.
 
 ### 7.2 Maximum A Posteriori Decision
 
-The maximum a posteriori decision rule is
+The maximum a posteriori decision rule selects a historical index from
 
-$$
-\widehat H_{\mathrm{MAP}}
-\in
-\operatorname*{arg\,max}_{h}
-p_h(x_O).
-$$
+```math
+\widehat h_{\mathrm{MAP}}\in\{h:p_h(x_O)=\max_g p_g(x_O)\}.
+```
 
 MAP minimises conditional expected zero-one classification loss.
 
 It does not necessarily minimise temporal absolute error or squared error.
 
-For candidate ages $t_h$, the posterior mean
+For candidate ages $`t_h`$, the posterior mean
 
-$$
-\widehat t_{\mathrm{mean}}
-=
-\sum_{h=1}^{K}
-p_h(x_O)t_h
-$$
+```math
+\widehat t_{\mathrm{mean}}=\sum_{h=1}^{K}p_h(x_O)t_h
+```
 
-minimises conditional expected squared temporal error.
+minimises conditional expected squared temporal error over real-valued age estimates.
 
-A posterior median minimises conditional expected absolute temporal error.
+A posterior median minimises conditional expected absolute temporal error. If the action must be a candidate age, a minimiser must be chosen from that set.
 
 These decision-theoretic results do not constitute continuous historical parameter estimation by RBIA.
 
@@ -743,53 +583,41 @@ These decision-theoretic results do not constitute continuous historical paramet
 
 Partition the feature index set into observed and unavailable coordinates,
 
-$$
-O\cup U=\{1,\ldots,D\},
-\qquad
-O\cap U=\varnothing.
-$$
+```math
+O\cup U=\{1,\ldots,D\},\qquad O\cap U=\varnothing.
+```
 
 The complete likelihood is
 
-$$
+```math
 f(x_O,x_U\mid H_h).
-$$
+```
 
 Marginalisation over unavailable coordinates gives
 
-$$
-f(x_O\mid H_h)
-=
-\int_{\mathbb R^{|U|}}
-f(x_O,x_U\mid H_h)\,dx_U.
-$$
+```math
+f(x_O\mid H_h)=\int_{\mathbb R^{|U|}}f(x_O,x_U\mid H_h)\,dx_U.
+```
 
 Conditional independence implies
 
-$$
-f(x_O,x_U\mid H_h)
-=
-\prod_{j\in O}f_j(x_j\mid H_h)
-\prod_{j\in U}f_j(x_j\mid H_h).
-$$
+```math
+f(x_O,x_U\mid H_h)=\prod_{j\in O}f_j(x_j\mid H_h)\prod_{j\in U}f_j(x_j\mid H_h).
+```
 
 Each marginal Gaussian density integrates to one:
 
-$$
-\int_{\mathbb R}
-f_j(x_j\mid H_h)\,dx_j=1.
-$$
+```math
+\int_{\mathbb R}f_j(x_j\mid H_h)\,dx_j=1.
+```
 
 Therefore,
 
-$$
-\boxed{
-f(x_O\mid H_h)
-=
-\prod_{j\in O}f_j(x_j\mid H_h)
-}
-\tag{11}
-$$
+```math
+f(x_O\mid H_h)=\prod_{j\in O}f_j(x_j\mid H_h).
+```
+
+**Equation (11).**
 
 Missing measurements are marginalised rather than numerically imputed.
 
@@ -797,27 +625,23 @@ Missing measurements are marginalised rather than numerically imputed.
 
 When
 
-$$
+```math
 O=\varnothing,
-$$
+```
 
-the empty likelihood product equals one.
+the empty likelihood product equals one. Consequently, under ignorable missingness,
 
-Consequently,
-
-$$
-\boxed{
-P(H_h\mid X_O)=\pi_h
-}
-$$
+```math
+P(H_h\mid X_O)=\pi_h.
+```
 
 ### 8.2 Common-Feature Cancellation
 
-Suppose feature $j$ has identical expected values across every history with positive prior probability.
+Suppose feature $`j`$ has identical expected values across every history with positive prior probability.
 
 Then its likelihood contribution is identical across those histories and cancels from posterior comparisons.
 
-Such a feature contributes no discriminatory evidence under the specified observation model.
+Such a feature contributes no discriminatory evidence under the specified observation model. Input validation still applies to the feature.
 
 A single supported historical hypothesis receives posterior probability one.
 
@@ -839,28 +663,21 @@ RBIA does not explicitly model that process.
 
 **Status: Implemented exact equivalence diagnostic; derived structural analysis**
 
-Define observational equivalence under feature mask $O$ by
+Define observational equivalence under feature mask $`O`$ by
 
-$$
-\boxed{
-H_a\sim_O H_b
-\iff
-P_Om_a=P_Om_b.
-}
-\tag{12}
-$$
+```math
+H_a\sim_O H_b\iff P_Om_a=P_Om_b.
+```
+
+**Equation (12).**
 
 Under the shared Gaussian covariance model,
 
-$$
-H_a\sim_O H_b
-\iff
-\mathcal L(X_O\mid H_a)
-=
-\mathcal L(X_O\mid H_b).
-$$
+```math
+H_a\sim_O H_b\iff \mathcal L(X_O\mid H_a)=\mathcal L(X_O\mid H_b).
+```
 
-Observational equivalence satisfies:
+Here $`\mathcal L`$ denotes a probability law. Observational equivalence satisfies:
 
 - Reflexivity.
 - Symmetry.
@@ -872,64 +689,49 @@ It therefore defines an equivalence relation on the historical hypothesis space.
 
 For positive priors,
 
-$$
-H_a\sim_O H_b
-\implies
-\boxed{
-\frac{P(H_a\mid x_O)}
-{P(H_b\mid x_O)}
-=
-\frac{\pi_a}{\pi_b}
-}.
-$$
+```math
+H_a\sim_O H_b\implies \frac{P(H_a\mid x_O)}{P(H_b\mid x_O)}=\frac{\pi_a}{\pi_b}.
+```
 
 Observations cannot change the relative odds between equivalent histories.
 
 ### 9.2 Equivalence Classes
 
-Let $C\subseteq\mathcal H$ denote a class of equivalent histories.
+Let $`C\subseteq\mathcal H`$ denote a class of equivalent histories.
 
 The posterior probability of the class may update relative to other classes.
 
-However, for a class with positive total prior probability,
+However, for a class with positive total prior probability and a history in that class,
 
-$$
-P(H_h\mid X_O,H\in C)
-=
-\frac{\pi_h}
-{\sum_{g\in C}\pi_g}.
-$$
+```math
+P(H_h\mid X_O,H\in C)=\frac{\pi_h}{\sum_{g:H_g\in C}\pi_g}.
+```
 
 The internal probability distribution of the equivalence class remains determined by its relative priors.
 
 ### 9.3 Null-Space Characterisation
 
-Let $w_h=W_{h,:}^\top$ and let $A_O$ denote the event signature matrix restricted to observed features.
+Let $`w_h=W_{h,:}^\top`$ denote the attenuation vector (not the scalar prior weight of Section 6), and let $`A_O`$ denote the event signature matrix restricted to observed features.
 
 From the forward model,
 
-$$
+```math
 m_{h,O}=b_O+A_O^\top w_h.
-$$
+```
 
 Therefore,
 
-$$
-H_a\sim_O H_b
-\iff
-A_O^\top(w_a-w_b)=0.
-$$
+```math
+H_a\sim_O H_b\iff A_O^\top(w_a-w_b)=0.
+```
 
 Equivalently,
 
-$$
-\boxed{
-H_a\sim_O H_b
-\iff
-w_a-w_b\in\ker(A_O^\top)
-}
-\tag{13}
-$$
+```math
+H_a\sim_O H_b\iff w_a-w_b\in\ker(A_O^\top).
+```
+
+**Equation (13).**
 
 This establishes the relationship between historical non-identifiability and the null space of the event signature matrix.
 
@@ -937,25 +739,21 @@ This establishes the relationship between historical non-identifiability and the
 
 The transformation
 
-$$
-t'=t+\delta,
-\qquad
-s'=se^{\lambda\delta}
-$$
+```math
+t'=t+\delta,\qquad s'=se^{\lambda\delta}
+```
 
 satisfies
 
-$$
-s'e^{-\lambda t'}
-=
-se^{-\lambda t}
-$$
+```math
+s'e^{-\lambda t'}=se^{-\lambda t}
+```
 
 whenever the transformed parameters are admissible.
 
 Consequently, different event strengths and elapsed times may generate identical measurable imprints.
 
-The exact equivalence diagnostic groups all candidate histories, including those with zero prior weight.
+The exact equivalence diagnostic groups all candidate histories, including those with zero prior weight, by equality of their represented expected values on the available features.
 
 It does not measure practical near-equivalence.
 
@@ -967,121 +765,85 @@ It does not measure practical near-equivalence.
 
 **Status: Derived; not an implemented public diagnostic in v0.1.3**
 
-For two candidate histories, define the squared Mahalanobis separation
+For two candidate histories and a nonempty observation mask, define the squared Mahalanobis separation
 
-$$
-d_{ab}^2
-=
-(m_{a,O}-m_{b,O})^\top
-\Sigma_O^{-1}
-(m_{a,O}-m_{b,O}).
-$$
+```math
+d_{ab}^2=(m_{a,O}-m_{b,O})^\top\Sigma_O^{-1}(m_{a,O}-m_{b,O}).
+```
 
 Equivalently,
 
-$$
-d_{ab}
-=
-\sqrt{
-\sum_{j\in O}
-\frac{
-(m_{aj}-m_{bj})^2
-}{
-\sigma_j^2
-}
-}.
-$$
+```math
+d_{ab}=\sqrt{\sum_{j\in O}\frac{(m_{aj}-m_{bj})^2}{\sigma_j^2}}.
+```
+
+For the empty mask the sum is zero.
 
 ### 10.1 Minimum Binary Classification Error
 
-Consider two candidate histories with positive normalised priors
+Consider a binary problem with two candidate histories and positive normalised priors
 
-$$
+```math
 \alpha+\beta=1.
-$$
+```
 
 Define
 
-$$
+```math
 r=\log\frac{\alpha}{\beta}.
-$$
+```
 
-For $d_{ab}>0$, the minimum achievable binary zero-one classification risk under the specified model is
+For $`d_{ab}>0`$, the minimum achievable binary zero-one classification risk under the specified model is
 
-$$
-\boxed{
-R^*
-=
-\alpha
-\Phi\left(
--\frac{d_{ab}}2-\frac{r}{d_{ab}}
-\right)
-+
-\beta
-\Phi\left(
--\frac{d_{ab}}2+\frac{r}{d_{ab}}
-\right)
-}
-\tag{14}
-$$
+```math
+R^{\ast}=\alpha\Phi\left(-\frac{d_{ab}}{2}-\frac{r}{d_{ab}}\right)+\beta\Phi\left(-\frac{d_{ab}}{2}+\frac{r}{d_{ab}}\right).
+```
 
-Here, $\Phi$ is the standard normal cumulative distribution function.
+**Equation (14).**
+
+Here, $`\Phi`$ is the standard normal cumulative distribution function.
 
 For equal priors,
 
-$$
-\boxed{
-R^*=\Phi\left(-\frac{d_{ab}}2\right)
-}
-$$
+```math
+R^{\ast}=\Phi\left(-\frac{d_{ab}}{2}\right).
+```
 
-When $d_{ab}=0$,
+When $`d_{ab}=0`$,
 
-$$
-R^*=\min(\alpha,\beta).
-$$
+```math
+R^{\ast}=\min(\alpha,\beta).
+```
 
 ### 10.2 Gaussian Likelihood Overlap
 
 Define
 
-$$
-\operatorname{OVL}(a,b)
-=
-\int
-\min\{L_a(x),L_b(x)\}\,dx.
-$$
+```math
+\mathrm{OVL}(a,b)=\int\min\{L_a(x),L_b(x)\}\,dx.
+```
 
 For Gaussian distributions with shared covariance,
 
-$$
-\boxed{
-\operatorname{OVL}(a,b)
-=
-2\Phi\left(-\frac{d_{ab}}2\right)
-}
-$$
+```math
+\mathrm{OVL}(a,b)=2\Phi\left(-\frac{d_{ab}}{2}\right).
+```
 
 ### 10.3 Gaussian KL Divergence
 
-$$
-\boxed{
-D_{\mathrm{KL}}(L_a\Vert L_b)
-=
-\frac12d_{ab}^2
-}
-$$
+```math
+D_{\mathrm{KL}}(L_a\Vert L_b)=\frac{1}{2}d_{ab}^2.
+```
 
 ### 10.4 Bhattacharyya Distance
 
-$$
-\boxed{
-D_B(L_a,L_b)
-=
-\frac18d_{ab}^2
-}
-\tag{15}
-$$
+```math
+D_B(L_a,L_b)=\frac{1}{8}d_{ab}^2.
+```
+
+**Equation (15).**
+
+The overlap and divergence expressions depend on the likelihoods, not on the priors. For an empty mask the two laws agree, giving overlap one and both divergences zero.
 
 Removing observed features cannot increase the Mahalanobis separation under the shared diagonal covariance model.
 
@@ -1097,135 +859,105 @@ The classification error expressions concern binary inference under correctly sp
 
 **Status: Implemented total variation diagnostic; derived differential analysis**
 
-Consider two prior distributions, $\pi$ and $\rho$, with identical historical likelihoods.
+Consider two prior distributions, $`\pi`$ and $`\rho`$, with identical historical likelihoods.
 
 Their corresponding posterior distributions are
 
-$$
-p_h
-=
-\frac{\pi_hL_h}
-{\sum_g\pi_gL_g}
-$$
+```math
+p_h=\frac{\pi_hL_h}{\sum_g\pi_gL_g}
+```
 
 and
 
-$$
-q_h
-=
-\frac{\rho_hL_h}
-{\sum_g\rho_gL_g}.
-$$
+```math
+q_h=\frac{\rho_hL_h}{\sum_g\rho_gL_g}.
+```
+
+In this section, the symbol $`q`$ denotes the alternative posterior, not a squared residual distance.
 
 ### 11.1 Total Variation Distance
 
 The posterior total variation distance is
 
-$$
-\boxed{
-D_{\mathrm{TV}}(p,q)
-=
-\frac12\sum_{h=1}^{K}
-|p_h-q_h|
-}
-\tag{16}
-$$
+```math
+D_{\mathrm{TV}}(p,q)=\frac{1}{2}\sum_{h=1}^{K}|p_h-q_h|.
+```
+
+**Equation (16).**
 
 The equivalent event-based representation is
 
-$$
-D_{\mathrm{TV}}(p,q)
-=
-\sup_{C\subseteq\mathcal H}
-|p(C)-q(C)|.
-$$
+```math
+D_{\mathrm{TV}}(p,q)=\sup_{C\subseteq\mathcal H}|p(C)-q(C)|.
+```
 
 The distance satisfies
 
-$$
+```math
 0\leq D_{\mathrm{TV}}(p,q)\leq1.
-$$
+```
 
 Furthermore,
 
-$$
-D_{\mathrm{TV}}(p,q)=0
-\iff
-p=q.
-$$
+```math
+D_{\mathrm{TV}}(p,q)=0\iff p=q.
+```
 
 ### 11.2 Posterior Sensitivity Jacobian
 
 On a fixed positive prior support, define the unnormalised logarithmic prior weights
 
-$$
+```math
 u_h=\log w_h.
-$$
+```
 
 Then
 
-$$
-p_h
-=
-\frac{e^{u_h}L_h}
-{\sum_g e^{u_g}L_g}.
-$$
+```math
+p_h=\frac{e^{u_h}L_h}{\sum_g e^{u_g}L_g}.
+```
 
-Differentiation gives
+The sum and differentiation are restricted to the positive support. Differentiation gives
 
-$$
-\boxed{
-\frac{\partial p_h}
-{\partial u_g}
-=
-p_h(\delta_{hg}-p_g)
-}
-\tag{17}
-$$
+```math
+\frac{\partial p_h}{\partial u_g}=p_h(\delta_{hg}-p_g).
+```
+
+**Equation (17).**
 
 The Jacobian matrix is
 
-$$
-J
-=
-\operatorname{diag}(p)-pp^\top.
-$$
+```math
+J=\mathrm{diag}(p)-pp^\top.
+```
 
 It satisfies
 
-$$
+```math
 J\succeq0.
-$$
+```
 
 ### 11.3 Prior Odds Transformation
 
 For histories supported under both priors,
 
-$$
-\log\frac{q_a}{q_b}
--
-\log\frac{p_a}{p_b}
-=
-\log\frac{\rho_a}{\rho_b}
--
-\log\frac{\pi_a}{\pi_b}.
-$$
+```math
+\log\frac{q_a}{q_b}-\log\frac{p_a}{p_b}=\log\frac{\rho_a}{\rho_b}-\log\frac{\pi_a}{\pi_b}.
+```
 
 Thus a prior perturbation changes posterior log-odds by exactly the corresponding change in prior log-odds.
 
 ### 11.4 MAP Stability
 
-Let $a$ denote the unique maximum-posterior history under $p$.
+For at least two candidates, let $`a`$ denote the unique maximum-posterior history under $`p`$.
 
 If
 
-$$
-p_a-\max_{b\neq a}p_b
->
-2D_{\mathrm{TV}}(p,q),
-$$
+```math
+p_a-\max_{b\neq a}p_b>2D_{\mathrm{TV}}(p,q),
+```
 
-then $a$ remains the unique maximum-posterior history under $q$.
+then $`a`$ remains the unique maximum-posterior history under $`q`$.
 
 These results quantify sensitivity to specified prior perturbations. Robustness under one alternative prior does not establish robustness under every possible prior.
 
@@ -1239,104 +971,73 @@ These results quantify sensitivity to specified prior perturbations. Robustness 
 
 Define posterior Shannon entropy by
 
-$$
-\mathsf H(p)
-=
--\sum_{h=1}^{K}
-p_h\log p_h,
-$$
+```math
+\mathsf H(p)=-\sum_{h=1}^{K}p_h\log p_h,
+```
 
 with the convention
 
-$$
+```math
 0\log0=0.
-$$
+```
 
 The entropy satisfies
 
-$$
-\boxed{
-0\leq\mathsf H(p)\leq\log K
-}
-$$
+```math
+0\leq\mathsf H(p)\leq\log K.
+```
 
-For $K>1$, normalised entropy is
+For $`K>1`$, normalised entropy is
 
-$$
-\mathsf H_{\mathrm{norm}}(p)
-=
-\frac{\mathsf H(p)}{\log K}.
-$$
+```math
+\mathsf H_{\mathrm{norm}}(p)=\frac{\mathsf H(p)}{\log K}.
+```
 
 ### 12.1 Posterior-to-Prior KL Divergence
 
 Define
 
-$$
-D_{\mathrm{KL}}(p\Vert\pi)
-=
-\sum_{h:p_h>0}
-p_h\log\frac{p_h}{\pi_h}.
-$$
+```math
+D_{\mathrm{KL}}(p\Vert\pi)=\sum_{h:p_h>0}p_h\log\frac{p_h}{\pi_h}.
+```
 
-Gibbs' inequality establishes
+A positive posterior coordinate with zero reference mass would give infinite KL divergence; this cannot occur for the exact posterior relative to its own prior here. Gibbs' inequality establishes
 
-$$
-\boxed{
-D_{\mathrm{KL}}(p\Vert\pi)\geq0
-}
-\tag{18}
-$$
+```math
+D_{\mathrm{KL}}(p\Vert\pi)\geq0.
+```
 
-with equality precisely when the distributions agree.
+**Equation (18).**
+
+Equality holds precisely when the distributions agree.
 
 ### 12.2 Mutual Information
 
-Under the correctly specified joint distribution,
+Under the correctly specified joint distribution (writing $`X`$ for the available evidence),
 
-$$
-\boxed{
-\mathbb E_X
-\left[
-D_{\mathrm{KL}}(p(X)\Vert\pi)
-\right]
-=
-I(H;X)
-}
-$$
+```math
+\mathbb E_X[D_{\mathrm{KL}}(p(X)\Vert\pi)]=I(H;X).
+```
 
 The mutual information also satisfies
 
-$$
-\boxed{
-I(H;X)
-=
-\mathsf H(\pi)
--
-\mathbb E_X[\mathsf H(p(X))]
-}
-\tag{19}
-$$
+```math
+I(H;X)=\mathsf H(\pi)-\mathbb E_X[\mathsf H(p(X))].
+```
+
+**Equation (19).**
 
 Thus observations reduce historical uncertainty in expectation under the model.
 
-Individual posterior entropy need not decrease.
+Individual posterior entropy need not decrease. Natural logarithms give units of nats; dividing by $`\log 2`$ gives bits. If the mask is random, the identities concern the full available information, including the mask, and require the correct posterior for that information.
 
 ### 12.3 Conditional Calibration
 
 Under the correctly specified generative model,
 
-$$
-\boxed{
-\mathbb E
-\left[
-\mathbf1_{\{H=h\}}
-\mid p(X)
-\right]
-=
-p_h(X)
-}
-$$
+```math
+\mathbb E[\mathbf{1}_{\{H=H_h\}}\mid p(X)]=p_h(X).
+```
 
 This is a population-level conditional calibration property.
 
@@ -1344,49 +1045,35 @@ It does not guarantee empirical calibration when the observation model is misspe
 
 ### 12.4 Logarithmic Scoring Rule
 
-For true history $H_h$, define
+For true history $`H_h`$, define
 
-$$
-\mathcal L_{\log}(p,h)
-=
--\log p_h.
-$$
+```math
+\mathcal L_{\log}(p,h)=-\log p_h.
+```
 
-For true class distribution $q$,
+For true class distribution $`q`$,
 
-$$
-\mathbb E_q[\mathcal L_{\log}(p,H)]
-=
-\mathsf H(q)
-+
-D_{\mathrm{KL}}(q\Vert p).
-$$
+```math
+\mathbb E_q[\mathcal L_{\log}(p,H)]=\mathsf H(q)+D_{\mathrm{KL}}(q\Vert p).
+```
 
-The expected logarithmic loss is minimised by $p=q$.
+The expected logarithmic loss is minimised by $`p=q`$ (with infinite loss when a positive true class is assigned zero probability).
 
 ### 12.5 Multiclass Brier Score
 
 Define
 
-$$
-\mathcal L_B(p,h)
-=
-\sum_{g=1}^{K}
-\left(
-p_g-\mathbf1_{\{g=h\}}
-\right)^2.
-$$
+```math
+\mathcal L_B(p,h)=\sum_{g=1}^{K}(p_g-\mathbf{1}_{\{g=h\}})^2.
+```
 
 Then
 
-$$
-\mathbb E_q[\mathcal L_B(p,H)]
-=
-\|p-q\|_2^2+
-1-\|q\|_2^2.
-$$
+```math
+\mathbb E_q[\mathcal L_B(p,H)]=\|p-q\|_2^2+1-\|q\|_2^2.
+```
 
-The expected Brier loss is likewise minimised by $p=q$.
+The expected Brier loss is likewise minimised by $`p=q`$.
 
 High posterior confidence or large posterior-to-prior divergence does not independently establish historical correctness.
 
@@ -1398,139 +1085,101 @@ High posterior confidence or large posterior-to-prior divergence does not indepe
 
 **Status: Implemented simulation; derived probabilistic results**
 
-The generative historical model is
+The generative historical model draws a history index
 
-$$
-H_i\sim\operatorname{Categorical}(\pi).
-$$
+```math
+h_i\sim\mathrm{Categorical}(\pi).
+```
 
 Let
 
-$$
+```math
 Z_i\sim\mathcal N_D(0,I_D).
-$$
+```
 
-Synthetic observations are generated by
+The draws and history indices are independent, and the observation rows are independent under the generative model. Synthetic observations are generated by
 
-$$
-\boxed{
-X_i
-=
-m_{H_i}
-+
-\operatorname{diag}(\sigma)Z_i
-}
-\tag{20}
-$$
+```math
+X_i=m_{h_i}+\mathrm{diag}(\sigma)Z_i.
+```
+
+**Equation (20).**
 
 Conditional on the generating history,
 
-$$
-\mathbb E[X_i\mid H_i=h]
-=
-m_h
-$$
+```math
+\mathbb E[X_i\mid h_i=h]=m_h
+```
 
 and
 
-$$
-\operatorname{Cov}(X_i\mid H_i=h)
-=
-\Sigma.
-$$
+```math
+\mathrm{Cov}(X_i\mid h_i=h)=\Sigma.
+```
 
 ### 13.1 Marginal Population Mean
 
 By the law of total expectation,
 
-$$
-\boxed{
-\bar m
-=
-\mathbb E[X]
-=
-\sum_{h=1}^{K}\pi_hm_h
-}
-$$
+```math
+\bar m=\mathbb E[X]=\sum_{h=1}^{K}\pi_hm_h.
+```
 
 ### 13.2 Marginal Population Covariance
 
 By the law of total covariance,
 
-$$
-\boxed{
-\operatorname{Cov}(X)
-=
-\Sigma+
-\sum_{h=1}^{K}
-\pi_h(m_h-\bar m)(m_h-\bar m)^\top
-}
-\tag{21}
-$$
+```math
+\mathrm{Cov}(X)=\Sigma+\sum_{h=1}^{K}\pi_h(m_h-\bar m)(m_h-\bar m)^\top.
+```
+
+**Equation (21).**
+
+Even with diagonal conditional covariance, the marginal covariance can be nondiagonal because of differences between history means.
 
 ### 13.3 Synthetic Missingness
 
-For missingness probability $r$,
+For missingness probability $`r\in[0,1]`$, let $`R_{ij}=1`$ indicate an observed feature. Then
 
-$$
-R_{ij}\sim\operatorname{Bernoulli}(1-r),
-$$
+```math
+R_{ij}\sim\mathrm{Bernoulli}(1-r),
+```
 
-independently of the historical label and generated feature values.
+independently across coordinates and of the historical label and generated feature values.
 
 The resulting missingness mechanism is Missing Completely at Random (MCAR).
 
+The real-valued generative equations describe the mathematical model. The simulator uses finite-precision pseudorandom draws and the represented linear prior, which can lose extremely small probabilities by underflow.
+
 ### 13.4 Repeated Independent Evidence
 
-Suppose $X^{(1)},\ldots,X^{(n)}$ are conditionally independent measurements of the same historical hypothesis.
+Suppose $`X^{(1)},\ldots,X^{(n)}`$ are conditionally independent and identically distributed measurements of the same historical hypothesis under a fixed mask.
 
 For two positively supported histories,
 
-$$
-\log
-\frac{
-P(H_b\mid X^{(1:n)})
-}{
-P(H_a\mid X^{(1:n)})
-}
-=
-\log\frac{\pi_b}{\pi_a}
-+
-\sum_{i=1}^{n}
-\log
-\frac{L_b(X^{(i)})}{L_a(X^{(i)})}.
-$$
+```math
+\log\frac{P(H_b\mid X^{(1:n)})}{P(H_a\mid X^{(1:n)})}=\log\frac{\pi_b}{\pi_a}+\sum_{i=1}^{n}\log\frac{L_b(X^{(i)})}{L_a(X^{(i)})}.
+```
 
-If $H_a$ is the true history, the strong law of large numbers gives
+If $`H_a`$ is the true history, the strong law of large numbers gives the following limit almost surely as $`n\to\infty`$:
 
-$$
-\frac1n
-\log
-\frac{
-P(H_b\mid X^{(1:n)})
-}{
-P(H_a\mid X^{(1:n)})
-}
-\xrightarrow{\mathrm{a.s.}}
--D_{\mathrm{KL}}(L_a\Vert L_b).
-$$
+```math
+\frac{1}{n}\log\frac{P(H_b\mid X^{(1:n)})}{P(H_a\mid X^{(1:n)})}\longrightarrow -D_{\mathrm{KL}}(L_a\Vert L_b).
+```
 
 For distinct observed means under the shared Gaussian covariance model,
 
-$$
+```math
 D_{\mathrm{KL}}(L_a\Vert L_b)>0.
-$$
+```
 
-If every competing supported history is distinguishable from the true history, then
+If every competing supported history is distinguishable from the true history, then, almost surely,
 
-$$
-\boxed{
-P(H_a\mid X^{(1:n)})
-\xrightarrow{\mathrm{a.s.}}1
-}
-$$
+```math
+P(H_a\mid X^{(1:n)})\longrightarrow1.
+```
 
-This result requires fixed model parameters, a positive true prior, correctly specified likelihoods and conditionally independent repeated measurements of the same history under a fixed observation mask.
+This result requires fixed model parameters, a positive true prior, correctly specified likelihoods and conditionally independent, identically distributed repeated measurements of the same history under a fixed observation mask.
 
 RBIA's current row-wise inference API treats rows separately and does not automatically combine repeated observations into a shared latent historical hypothesis.
 
@@ -1544,54 +1193,45 @@ RBIA's current row-wise inference API treats rows separately and does not automa
 
 Define the Gaussian log-likelihood score
 
-$$
-\ell_h=-\frac12q_h.
-$$
+```math
+\ell_h=-\frac{1}{2}q_h.
+```
+
+Here $`q_h`$ again denotes the squared standardised residual distance of Section 5.
 
 For supported histories, define the centred likelihood contrast
 
-$$
-c_h
-=
-\ell_h-\max_g\ell_g.
-$$
+```math
+c_h=\ell_h-\max_{g\in S_\pi}\ell_g.
+```
 
 Combine the contrast with the logarithmic prior:
 
-$$
+```math
 z_h=c_h+\log\pi_h.
-$$
+```
 
-Let
+For unsupported histories use $`z_h=-\infty`$. Let
 
-$$
-z_*=\max_g z_g.
-$$
+```math
+z_{\ast}=\max_g z_g.
+```
 
 The numerically stabilised posterior transformation is
 
-$$
-\boxed{
-p_h
-=
-\frac{
-\exp(z_h-z_*)
-}{
-\sum_g\exp(z_g-z_*)
-}
-}
-\tag{22}
-$$
+```math
+p_h=\frac{\exp(z_h-z_{\ast})}{\sum_g\exp(z_g-z_{\ast})}.
+```
+
+**Equation (22).**
 
 ### 14.1 Softmax Translation Invariance
 
-For any finite constant $c$,
+For any finite constant $`c`$,
 
-$$
-\operatorname{softmax}(z-c\mathbf1)
-=
-\operatorname{softmax}(z).
-$$
+```math
+\mathrm{softmax}(z-c\mathbf{1}_K)=\mathrm{softmax}(z).
+```
 
 Subtracting the maximum logarithmic score prevents positive exponential overflow during the normalisation stage.
 
@@ -1599,49 +1239,39 @@ Subtracting the maximum logarithmic score prevents positive exponential overflow
 
 The logarithmic normalisation constant satisfies
 
-$$
-\log\sum_h e^{z_h}
-=
-z_*+
-\log\sum_h e^{z_h-z_*}.
-$$
+```math
+\log\sum_h e^{z_h}=z_{\ast}+\log\sum_h e^{z_h-z_{\ast}}.
+```
 
 ### 14.3 Binary Prior Weight Decomposition
 
 For a positive binary floating-point prior weight,
 
-$$
+```math
 w_h=f_h2^{e_h},
-$$
+```
 
-where $f_h$ is its binary mantissa and $e_h$ its exponent.
+where $`f_h`$ is its binary mantissa in $`[1/2,1)`$ and $`e_h`$ its integer exponent.
 
 Therefore,
 
-$$
-\log w_h
-=
-\log f_h+e_h\log2.
-$$
+```math
+\log w_h=\log f_h+e_h\log2.
+```
 
-Using a reference exponent $e_*$,
+Using a reference exponent $`e_{\ast}`$,
 
-$$
-u_h
-=
-\log f_h+(e_h-e_*)\log2.
-$$
+```math
+u_h=\log f_h+(e_h-e_{\ast})\log2.
+```
 
 The normalised logarithmic prior is
 
-$$
-\log\pi_h
-=
-u_h-
-\log\sum_g e^{u_g}.
-$$
+```math
+\log\pi_h=u_h-\log\sum_{g\in S_\pi}e^{u_g}.
+```
 
-Histories with zero prior weight retain logarithmic prior value $-\infty$.
+Histories with zero prior weight retain logarithmic prior value $`-\infty`$.
 
 The implementation centres likelihood scores before adding logarithmic priors and centres the combined scores again before exponentiation.
 
@@ -1661,33 +1291,27 @@ The mathematical posterior is defined in exact real arithmetic. Its computationa
 
 The maximum finite positive binary64 value is
 
-$$
+```math
 F=(2-2^{-52})2^{1023}.
-$$
+```
 
 The minimum positive subnormal value is
 
-$$
+```math
 \eta=2^{-1074}.
-$$
+```
 
 The unit roundoff for round-to-nearest normal arithmetic is
 
-$$
+```math
 u=2^{-53}.
-$$
+```
 
 The maximum possible logarithmic ratio between finite positive binary64 weights satisfies
 
-$$
-\boxed{
-\log\left(\frac{F}{\eta}\right)
-<
-2098\log2
-<
-1455.
-}
-$$
+```math
+\log\left(\frac{F}{\eta}\right)<2098\log2<1455.
+```
 
 ### 15.2 Adaptive-Precision Forward Construction
 
@@ -1695,23 +1319,23 @@ The forward operator converts represented binary64 inputs to their exact decimal
 
 It initially evaluates the exponential imprints using 80 significant decimal digits.
 
-For a feature sum
+For a computed feature sum
 
-$$
+```math
 v=\sum_{i=1}^{n}a_i,
-$$
+```
 
 define
 
-$$
+```math
 A_{\max}=\max_i|a_i|.
-$$
+```
 
-When $A_{\max}>0$ and
+When $`A_{\max}>0`$ and
 
-$$
+```math
 |v|\leq10^{-40}A_{\max},
-$$
+```
 
 the affected history is recalculated using 1100 significant decimal digits.
 
@@ -1721,21 +1345,21 @@ It is a numerical heuristic, not a certified universal rounding-error bound.
 
 ### 15.3 Exponential Attenuation Truncation
 
-The implementation treats contributions with
+The implementation treats contributions with computed attenuation exponent
 
-$$
+```math
 \lambda_e t_{he}\geq2300
-$$
+```
 
 as negligible.
 
-An individual discarded contribution has magnitude bounded by
+For an exact exponent at least 2300, an individual discarded contribution has magnitude bounded by
 
-$$
+```math
 F^2e^{-2300}.
-$$
+```
 
-This bound is far below the minimum positive binary64 subnormal.
+This bound is far below the minimum positive binary64 subnormal. For multiple such terms the absolute omission bound is their count times this bound. The implementation makes the comparison using context-rounded Decimal multiplication; the inequality is an exact-arithmetic magnitude bound, not a proof of universal correct rounding of the final sum.
 
 Accumulation over multiple discarded contributions is examined in the numerical proof document.
 
@@ -1743,42 +1367,33 @@ Accumulation over multiple discarded contributions is examined in the numerical 
 
 For ordinary-scale observations, the likelihood calculation uses binary64 squared standardised residuals.
 
-When any supported likelihood score is less than $-2048$ or becomes nonfinite, the affected observation is recalculated using exact rational arithmetic on the represented floating-point inputs.
+When any supported likelihood score is less than $`-2048`$ or becomes nonfinite, the affected observation is recalculated using exact rational arithmetic on the represented floating-point inputs.
 
-The squared distance is
+Let $`O'`$ contain the observed features whose means are not common across the supported histories. Common features cancel exactly from comparisons. The squared distance used for the contrast is
 
-$$
-q_h
-=
-\sum_{j\in O}
-\left(
-\frac{x_j-m_{hj}}{\sigma_j}
-\right)^2.
-$$
+```math
+q_h=\sum_{j\in O'}\left(\frac{x_j-m_{hj}}{\sigma_j}\right)^2.
+```
 
 Define
 
-$$
-q_*=\min_{g\in S_\pi}q_g,
-$$
+```math
+q_{\ast}=\min_{g\in S_\pi}q_g,
+```
 
-where $S_\pi$ is the positive prior support.
+where $`S_\pi`$ is the positive prior support.
 
 The exact rational contrast is
 
-$$
-\boxed{
-c_h=\frac{q_*-q_h}{2}.
-}
-$$
+```math
+c_h=\frac{q_{\ast}-q_h}{2}.
+```
 
 The fallback converts the clipped contrast
 
-$$
-\widetilde c_h
-=
-\max(-2300,c_h)
-$$
+```math
+\widetilde c_h=\max(-2300,c_h)
+```
 
 to binary64.
 
@@ -1788,19 +1403,17 @@ The largest possible logarithmic prior-weight ratio is less than 1455.
 
 Consequently, a clipped contrast produces a theoretical relative weight bounded by
 
-$$
-\exp(-2300+1455)
-=
-e^{-845}.
-$$
+```math
+\exp(-2300+1455)=e^{-845}.
+```
 
 Since
 
-$$
+```math
 e^{-845}<\frac{\eta}{2},
-$$
+```
 
-the discarded term cannot itself produce a representable positive binary64 posterior contribution.
+the clipped contribution would round to zero in ideal round-to-nearest binary64 posterior arithmetic, as would the original, smaller contribution.
 
 This bounds the clipped term relative to a supported best-distance candidate.
 
@@ -1810,9 +1423,9 @@ It does not establish universally correctly rounded posterior outputs.
 
 Synthetic observations are generated using
 
-$$
-x_{ij}=m_{H_i,j}+\sigma_jz_{ij}.
-$$
+```math
+x_{ij}=m_{h_i,j}+\sigma_jz_{ij}.
+```
 
 Selected difficult calculations involving cancellation, underflow or nonfinite intermediate results are recalculated using exact rational arithmetic before conversion to binary64.
 
@@ -1830,121 +1443,93 @@ The numerical safeguards prioritise accuracy over throughput for extreme inputs,
 
 ### 16.1 Feature Permutation Invariance
 
-Let $P$ be a feature permutation matrix.
+Let $`P`$ be a feature permutation matrix.
 
 Under the consistent transformations
 
-$$
+```math
 x'=Px,
-$$
+```
 
-$$
+```math
 m_h'=Pm_h,
-$$
+```
 
 and
 
-$$
+```math
 \Sigma'=P\Sigma P^\top,
-$$
+```
 
 the squared Mahalanobis distance is preserved:
 
-$$
-(x'-m_h')^\top
-(\Sigma')^{-1}
-(x'-m_h')
-=
-(x-m_h)^\top
-\Sigma^{-1}
-(x-m_h).
-$$
+```math
+(x'-m_h')^\top(\Sigma')^{-1}(x'-m_h')=(x-m_h)^\top\Sigma^{-1}(x-m_h).
+```
 
-Therefore, consistent feature permutations preserve the exact posterior distribution.
+Therefore, consistent feature permutations preserve the exact posterior distribution; the observation mask must be permuted as well when there are missing coordinates.
 
 ### 16.2 History Permutation Equivariance
 
-Let $Q$ be a permutation matrix acting on historical hypotheses.
+Let $`Q`$ be a permutation matrix acting on historical hypotheses.
 
 Under consistent reordering of historical means and priors,
 
-$$
-M'=QM,
-\qquad
-\pi'=Q\pi,
-$$
+```math
+M'=QM,\qquad \pi'=Q\pi,
+```
 
 the posterior transforms as
 
-$$
-\boxed{
+```math
 p'=Qp.
-}
-$$
+```
 
-The historical probability assignment is preserved up to the corresponding column permutation.
+The historical probability assignment is preserved up to the corresponding output-column permutation.
 
 ### 16.3 Batch Decomposition
 
 Let
 
-$$
+```math
 X\in\mathbb R^{N\times D}
-$$
+```
 
-be partitioned into observation batches
+be partitioned into observation batches. In the following expressions, the concatenation operator stacks row blocks vertically:
 
-$$
-X=
-\begin{pmatrix}
-X^{(1)}\\
-X^{(2)}\\
-\vdots\\
-X^{(L)}
-\end{pmatrix}.
-$$
+```math
+X=\mathrm{concat}_{\mathrm{rows}}(X^{(1)},\ldots,X^{(L)}).
+```
 
 Since inference operates independently on observation rows,
 
-$$
-\mathcal B(X)
-=
-\begin{pmatrix}
-\mathcal B(X^{(1)})\\
-\mathcal B(X^{(2)})\\
-\vdots\\
-\mathcal B(X^{(L)})
-\end{pmatrix}.
-$$
+```math
+\mathcal B(X)=\mathrm{concat}_{\mathrm{rows}}(\mathcal B(X^{(1)}),\ldots,\mathcal B(X^{(L)})).
+```
 
-Batching does not alter the mathematical posterior.
+Here the inverse operator is applied rowwise to a matrix. Batching does not alter the mathematical posterior. Exact arithmetic invariance does not imply bitwise identity under every floating-point evaluation order.
 
 ### 16.4 Ordinary Inference Complexity
 
-For $N$ observations, $K$ candidate histories, $D$ features and batch size $B$,
+For $`N`$ observations, $`K`$ candidate histories, $`D`$ features and batch size $`B`$,
 
-$$
-\boxed{
+```math
 T(N,K,D)=O(NKD).
-}
-$$
+```
 
 The ordinary working-memory requirement, excluding caller-owned input and returned output, is
 
-$$
-\boxed{
-M_{\mathrm{working}}
-=
-O(B(K+D)+KD).
-}
-\tag{23}
-$$
+```math
+M_{\mathrm{working}}=O(B(K+D)+KD).
+```
+
+**Equation (23).**
 
 The complete posterior matrix requires
 
-$$
+```math
 O(NK)
-$$
+```
 
 output memory.
 
@@ -1956,19 +1541,19 @@ Numeric array inputs are sliced before conversion to binary64. Other input types
 
 The multi-event forward model requires
 
-$$
+```math
 O(KED)
-$$
+```
 
 contribution operations, together with high-precision exponential evaluations and arithmetic.
 
 ### 16.6 Candidate-Space Growth
 
-If each of $E$ events independently has $L$ admissible states, the unrestricted candidate grid contains
+If each of $`E`$ events independently has $`L`$ admissible states, the unrestricted candidate grid contains
 
-$$
+```math
 K=L^E
-$$
+```
 
 possible combinations.
 
@@ -2002,24 +1587,15 @@ The framework admits several possible mathematical generalisations.
 
 A generalised observation model may take the form
 
-$$
-X\mid H_h
-\sim
-\mathcal N_D(m_h,\Sigma_h).
-$$
+```math
+X\mid H_h\sim\mathcal N_D(m_h,\Sigma_h).
+```
 
-The corresponding log-likelihood is
+For a positive-definite covariance matrix, the corresponding complete-data log-likelihood is
 
-$$
-\ell_h
-=
--\frac D2\log(2\pi)
--\frac12\log|\Sigma_h|
--\frac12
-(x-m_h)^\top
-\Sigma_h^{-1}
-(x-m_h).
-$$
+```math
+\ell_h=-\frac{D}{2}\log(2\pi)-\frac{1}{2}\log|\Sigma_h|-\frac{1}{2}(x-m_h)^\top\Sigma_h^{-1}(x-m_h).
+```
 
 Unlike the shared covariance model, history-dependent determinant terms cannot generally be cancelled from posterior comparisons.
 
@@ -2027,42 +1603,33 @@ Unlike the shared covariance model, history-dependent determinant terms cannot g
 
 A full covariance matrix would permit
 
-$$
-\Sigma_{ij}\neq0,
-\qquad i\neq j.
-$$
+```math
+\Sigma_{ij}\neq0,\qquad i\neq j.
+```
 
 Missing-data marginalisation would then operate through the corresponding observed covariance submatrix.
 
 ### 17.3 Parameter Uncertainty
 
-Let $\theta$ denote uncertain forward-model parameters.
+Let $`\theta`$ denote uncertain forward-model parameters.
 
 A parameter-marginalised likelihood would take the form
 
-$$
-p(x_O\mid H_h)
-=
-\int
-p(x_O\mid H_h,\theta)
-p(\theta\mid H_h)\,d\theta.
-$$
+```math
+p(x_O\mid H_h)=\int p(x_O\mid H_h,\theta)p(\theta\mid H_h)\,d\theta.
+```
 
-This incorporates parameter uncertainty instead of treating all forward-model parameters as exactly known.
+This incorporates parameter uncertainty instead of treating all forward-model parameters as exactly known. With calibration data, the appropriate parameter distribution would be conditional on those data.
 
 ### 17.4 Continuous Historical Inference
 
-For a continuous historical parameter $t$,
+For a continuous historical parameter $`t`$ with prior density $`p(t)`$,
 
-$$
-p(t\mid x)
-=
-\frac{
-p(x\mid t)p(t)
-}{
-\int p(x\mid u)p(u)\,du
-}.
-$$
+```math
+p(t\mid x)=\frac{p(x\mid t)p(t)}{\int p(x\mid u)p(u)\,du},
+```
+
+when the normalising integral is positive and finite.
 
 Continuous inference introduces additional mathematical and computational requirements and lies outside the current finite historical inference API.
 

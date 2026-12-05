@@ -40,6 +40,8 @@ def _decimal_row(
             result.append(total)
         return result, uncertain
 
+# Construct expected feature values for each candidate historical hypothesis.
+# Each event contributes an imprint that decays exponentially with its age.
 
 def exponential_means(
     baseline: ArrayLike,

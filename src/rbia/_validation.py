@@ -4,7 +4,6 @@ from numbers import Integral
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-
 # Standard floating-point array type used throughout the library.
 FloatArray = NDArray[np.float64]
 
@@ -33,7 +32,6 @@ def _check_sequence(value: object, name: str) -> None:
         raise ValueError(f"{name} must contain real numbers, not booleans")
 
     elif isinstance(value, Integral):
-
         # Verify that conversion to float64 preserves the integer exactly.
         try:
             exact = int(float(value)) == int(value)
@@ -60,7 +58,6 @@ def numeric(value: ArrayLike, name: str) -> NDArray:
     ----------
     value : array-like
         Numerical input requiring validation.
-
     name : str
         Parameter identifier used in validation error messages.
 
@@ -79,8 +76,8 @@ def numeric(value: ArrayLike, name: str) -> NDArray:
 
     Notes
     -----
-    This function validates numerical types without enforcing finite
-    values or converting the resulting array to float64.
+    This function validates numerical types without universally enforcing
+    finite values or converting the resulting array to float64.
     """
 
     # Reject masked arrays before NumPy can discard their missingness mask.
@@ -118,10 +115,8 @@ def real(
     ----------
     value : array-like
         Numerical input requiring conversion and validation.
-
     name : str
         Parameter identifier used in validation error messages.
-
     missing : bool, default=False
         Whether NaN values are permitted as missing observations.
         Infinite values are never permitted.
@@ -136,7 +131,6 @@ def real(
     ValueError
         If the input contains invalid values or fails the numerical
         representability checks.
-
     FloatingPointError
         If numerical conversion encounters overflow or another
         invalid floating-point operation.
@@ -144,7 +138,7 @@ def real(
     Notes
     -----
     Integer and extended-precision floating-point inputs are checked
-    for representability to prevent silent information loss during
+    for representability to mitigate silent information loss during
     conversion to float64.
     """
 
@@ -171,7 +165,6 @@ def real(
 
         # Detect information loss when reducing extended precision.
         if original.dtype.kind == "f" and original.dtype.itemsize > 8:
-
             # Reject nonzero values that underflow to zero.
             if np.any((original != 0) & (array == 0)):
                 raise ValueError(
@@ -203,10 +196,8 @@ def integer(value: int, name: str, minimum: int) -> int:
     ----------
     value : int
         Integer parameter requiring validation.
-
     name : str
         Parameter identifier used in validation error messages.
-
     minimum : int
         Smallest permitted integer value.
 
@@ -241,9 +232,7 @@ def log_prior(prior: ArrayLike | None, size: int) -> FloatArray:
     prior : array-like of shape (n_histories,), optional
         Nonnegative prior weights assigned to historical hypotheses.
         At least one weight must be strictly positive.
-
         When None, a uniform prior distribution is constructed.
-
     size : int
         Number of candidate historical hypotheses. The caller must
         supply a positive integer.

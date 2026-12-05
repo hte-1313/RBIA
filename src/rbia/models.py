@@ -1,0 +1,76 @@
+from decimal import Context, Decimal, DivisionByZero, InvalidOperation, Overflow, ROUND_HALF_EVEN, localcontext
+
+import numpy as np
+from numpy.typing import ArrayLike
+
+from ._validation import FloatArray, real
+
+
+def _decimal_row(
+    baseline: list[Decimal],
+    effects: list[list[Decimal]],
+    times: list[Decimal],
+    rates: list[Decimal],
+    strengths: list[Decimal],
+    precision: int,
+) -> tuple[list[Decimal], bool]:
+    with localcontext(Context(
+        prec=precision, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )):
+        amplitudes = []
+        for age, rate, strength in zip(times, rates, strengths, strict=True):
+            decay = age * rate
+            amplitudes.append(strength * (-decay).exp() if strength and decay < 2300 else Decimal(0))
+        result = []
+        uncertain = False
+        for base, signature in zip(baseline, zip(*effects, strict=True), strict=True):
+            terms = [base, *(a * e for a, e in zip(amplitudes, signature, strict=True))]
+            total = sum(terms, Decimal(0))
+            scale = max(map(abs, terms))
+            uncertain |= bool(scale and abs(total) <= scale * Decimal("1e-40"))
+            result.append(total)
+        return result, uncertain
+
+
+def exponential_means(
+    baseline: ArrayLike,
+    signatures: ArrayLike,
+    ages: ArrayLike,
+    decay: ArrayLike,
+    strengths: ArrayLike | None = None,
+) -> FloatArray:
+    base = real(baseline, "baseline")
+    effects = real(signatures, "signatures")
+    times = real(ages, "ages")
+    rates = real(decay, "decay")
+    if base.ndim != 1 or base.size == 0:
+        raise ValueError("baseline must be a nonempty feature vector")
+    if effects.ndim != 2 or effects.shape[1] != base.size or not effects.shape[0]:
+        raise ValueError("signatures must have shape (events, features)")
+    events = effects.shape[0]
+    if times.ndim != 2 or times.shape[1] != events or not times.shape[0]:
+        raise ValueError("ages must have shape (histories, events)")
+    if rates.ndim == 0:
+        rates = np.full(events, rates)
+    if rates.shape != (events,) or np.any(rates < 0) or np.any(times < 0):
+        raise ValueError("ages and decay rates must be nonnegative")
+    amplitudes = np.ones_like(times) if strengths is None else real(strengths, "strengths")
+    if amplitudes.shape != times.shape or np.any(amplitudes < 0):
+        raise ValueError("strengths must be nonnegative with the same shape as ages")
+    def decimals(row: FloatArray) -> list[Decimal]:
+        return [Decimal.from_float(float(v)) for v in row]
+
+    base_decimal = decimals(base)
+    effects_decimal = [decimals(row) for row in effects]
+    rates_decimal = decimals(rates)
+    means = np.empty((len(times), len(base)))
+    for i, (ages_row, strengths_row) in enumerate(zip(times, amplitudes, strict=True)):
+        args = (base_decimal, effects_decimal, decimals(ages_row), rates_decimal, decimals(strengths_row))
+        values, uncertain = _decimal_row(*args, 80)
+        if uncertain:
+            values, _ = _decimal_row(*args, 1100)
+        means[i] = [float(v) for v in values]
+    if not np.isfinite(means).all():
+        raise FloatingPointError("imprint mean exceeds float64 range")
+    return means

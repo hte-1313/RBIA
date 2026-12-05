@@ -69,6 +69,20 @@ A NumPy memory-mapped array can be passed directly. For other storage systems, l
 
 High-precision model construction and exact-rational posterior fallbacks prioritise accuracy over throughput on extreme data. The large-data benchmark measures ordinary-scale inference, not these fallbacks. RBIA does not discover unknown events, learn signatures, estimate unknown decay rates, infer continuous event times or establish causality. A candidate age is a hypothesis, not an observed timestamp. If different histories predict the same observations, the data cannot distinguish them. An unlisted history cannot be recovered by this model. The initial external audit evaluates classification with known candidate classes and finds substantial probability miscalibration on correlated measurements. The results are not externally calibrated for real-world decision-making.
 
+
+## Mathematical Foundations
+
+RBIA is formulated as a finite Bayesian inverse problem over explicitly
+specified historical hypotheses, incorporating exponential imprint dynamics,
+multivariate Gaussian observation models and probabilistic historical
+reconstruction.
+
+The complete mathematical documentation establishes the formal definitions,
+assumptions, derivations, propositions, theorems, proofs, corollaries and
+numerical transformations underlying the framework.
+
+[**Explore the Complete Mathematical Foundations**](docs/theory.md)
+
 ## Documentation
 
 - [Mathematical foundations](docs/theory.md)

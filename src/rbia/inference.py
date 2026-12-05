@@ -1,3 +1,4 @@
+
 from collections.abc import Iterator, Sequence
 from fractions import Fraction
 
@@ -8,6 +9,45 @@ from ._validation import FloatArray, integer, log_prior, numeric, real
 
 
 class ImprintModel:
+    """Bayesian inference over a finite set of historical hypotheses.
+
+    Estimate posterior probabilities for candidate historical events
+    using their expected statistical imprints, feature-level measurement
+    uncertainty and prior probabilities.
+
+    The model assumes conditionally independent Gaussian observations
+    with shared feature-specific standard deviations across histories.
+
+    Parameters
+    ----------
+    means : array-like of shape (n_histories, n_features)
+        Expected feature values conditional on each candidate history.
+
+    noise : scalar or array-like of shape (n_features,)
+        Positive Gaussian measurement standard deviations.
+        A scalar applies the same standard deviation to every feature.
+
+    prior : array-like of shape (n_histories,), optional
+        Nonnegative prior weights assigned to candidate histories.
+        Defaults to a uniform prior distribution.
+
+    names : sequence of str, optional
+        Distinct labels identifying candidate histories.
+        Defaults to sequential numerical identifiers.
+
+    Notes
+    -----
+    Missing observations represented by NaN are marginalised under
+    the specified observation model.
+
+    Posterior probabilities are conditional on the supplied candidate
+    histories and modelling assumptions. The model does not discover
+    unknown historical events or estimate their parameters automatically.
+
+    Correlated features may produce overconfident posterior probabilities
+    because the likelihood assumes conditional independence.
+    """
+
     def __init__(
         self,
         means: ArrayLike,
@@ -15,118 +55,290 @@ class ImprintModel:
         prior: ArrayLike | None = None,
         names: Sequence[str] | None = None,
     ) -> None:
+
+        # Validate the expected feature matrix and establish
+        # the dimensions of the historical hypothesis space.
         means = real(means, "means")
         if means.ndim != 2 or not all(means.shape):
             raise ValueError("means must have shape (histories, features)")
+
         histories, features = means.shape
         noise = real(noise, "noise")
+
+        # Broadcast a shared measurement standard deviation
+        # across all observed features when necessary.
         if noise.ndim == 0:
             noise = np.full(features, noise)
+
         if noise.shape != (features,) or np.any(noise <= 0):
             raise ValueError("noise must contain positive feature standard deviations")
+
+        # Ensure historical hypotheses have valid, ordered
+        # and uniquely identifiable labels.
         if names is not None and (
             isinstance(names, (str, bytes))
             or np.ma.isMaskedArray(names)
             or not isinstance(names, (Sequence, np.ndarray))
         ):
             raise ValueError("names must be a sequence of distinct strings")
+
         try:
             labels = tuple(str(i) for i in range(histories)) if names is None else tuple(names)
         except TypeError as error:
             raise ValueError("names must be a sequence of distinct strings") from error
+
         if (
             len(labels) != histories
             or any(not isinstance(label, str) or not label.strip() for label in labels)
             or len(set(labels)) != histories
         ):
             raise ValueError("names must be distinct nonempty strings, one per history")
+
+        # Protect internal model parameters from external mutation.
         self._means = means.copy()
         self._noise = noise.copy()
+
+        # Store prior probabilities in logarithmic space to preserve
+        # numerical stability for extremely small prior weights.
         self._log_prior = log_prior(prior, histories)
         self._names = labels
+
+        # Exclude zero-prior histories from likelihood comparisons.
         supported = np.flatnonzero(np.isfinite(self._log_prior))
-        self._informative = np.any(self._means[supported] != self._means[supported[0]], axis=0)
+
+        # Features with identical expected values across all supported
+        # histories cannot distinguish between those histories.
+        # Excluding them avoids redundant likelihood calculations.
+        self._informative = np.any(
+            self._means[supported] != self._means[supported[0]], axis=0
+        )
 
     @property
     def means(self) -> FloatArray:
+        """Return a copy of the expected historical feature matrix."""
         return self._means.copy()
 
     @property
     def noise(self) -> FloatArray:
+        """Return a copy of the feature measurement standard deviations."""
         return self._noise.copy()
 
     @property
     def prior(self) -> FloatArray:
+        """Return the prior probability distribution in linear space."""
+
+        # Extremely small probabilities may legitimately underflow
+        # when converted from logarithmic to linear space.
         with np.errstate(under="ignore"):
             return np.exp(self._log_prior)
 
     @property
     def log_prior(self) -> FloatArray:
+        """Return a copy of the logarithmic prior probabilities."""
         return self._log_prior.copy()
 
     @property
     def names(self) -> tuple[str, ...]:
+        """Return the ordered labels of candidate historical hypotheses."""
         return self._names
 
     def _data(self, data: ArrayLike) -> NDArray:
+        """Validate the observation matrix and its feature dimensions."""
+
         array = numeric(data, "data")
+
         if array.ndim != 2 or array.shape[1] != self._means.shape[1]:
             raise ValueError("data must have shape (observations, features)")
+
         return array
 
-    def _exact_contrasts(self, row: FloatArray, supported: NDArray) -> list[float]:
+    def _exact_contrasts(
+        self, row: FloatArray, supported: NDArray
+    ) -> list[float]:
+        """Evaluate relative Gaussian log-likelihoods using rational arithmetic.
+
+        This fallback avoids floating-point overflow and cancellation
+        when standard likelihood calculations encounter extreme values.
+        """
+
+        # Retain only available features that distinguish
+        # between supported historical hypotheses.
         observed = np.flatnonzero(~np.isnan(row) & self._informative)
+
+        # Convert validated floating-point values into exact rational
+        # representations before evaluating squared distances.
         x = [Fraction(float(row[j])) for j in observed]
         noise = [Fraction(float(self._noise[j])) for j in observed]
+
+        # Calculate the squared standardised distance between the
+        # observation and each candidate historical feature vector.
         distances = [
             sum(
-                (((value - Fraction(float(self._means[i, j]))) / sigma) ** 2
-                for value, j, sigma in zip(x, observed, noise, strict=True)),
+                (
+                    ((value - Fraction(float(self._means[i, j]))) / sigma) ** 2
+                    for value, j, sigma in zip(x, observed, noise, strict=True)
+                ),
                 Fraction(0),
             )
             for i in supported
         ]
+
+        # Centre likelihood contrasts around the best-fitting history.
+        # Gaussian normalisation terms cancel because measurement
+        # standard deviations are shared across histories.
         best = min(distances)
+
+        # Bound extremely negative contrasts before converting them
+        # back to float64 for subsequent posterior normalisation.
         return [float(max(-2300, (best - distance) / 2)) for distance in distances]
 
     def _posterior(self, data: NDArray) -> FloatArray:
+        """Calculate Bayesian posterior probabilities for one observation batch.
+
+        Posterior weights are proportional to the product of the
+        Gaussian likelihood and the prior probability of each history.
+
+        Calculations are performed primarily in logarithmic space
+        to minimise numerical overflow and underflow.
+        """
+
         x = real(data, "data", missing=True)
+
+        # Marginalise unavailable measurements by excluding NaN values
+        # from the likelihood under the independent Gaussian model.
         observed = ~np.isnan(x) & self._informative
+
         supported = np.flatnonzero(np.isfinite(self._log_prior))
         scores = np.full((len(x), len(self._names)), -np.inf)
+
+        # A single supported hypothesis necessarily receives
+        # posterior probability one within the specified model.
         if len(supported) == 1:
             scores.fill(0.0)
             scores[:, supported[0]] = 1.0
             return scores
+
+        # Evaluate Gaussian log-likelihoods using vectorised arithmetic.
+        # Shared normalisation constants are omitted because they cancel
+        # when posterior probabilities are normalised across histories.
         with np.errstate(all="ignore"):
             for index in supported:
                 residual = np.subtract(
                     x, self._means[index], out=np.zeros_like(x), where=observed
                 ) / self._noise
-                scores[:, index] = -0.5 * np.sum(residual * residual, axis=1)
+
+                scores[:, index] = -0.5 * np.sum(
+                    residual * residual, axis=1
+                )
+
+        # Identify extreme or nonfinite likelihood calculations
+        # requiring the exact rational arithmetic fallback.
         difficult = np.any(scores[:, supported] < -2048, axis=1)
         difficult |= ~np.isfinite(scores[:, supported]).all(axis=1)
+
         for row in np.flatnonzero(difficult):
-            scores[row, supported] = self._exact_contrasts(x[row], supported)
-        with np.errstate(under="ignore", over="raise", invalid="raise", divide="raise"):
+            scores[row, supported] = self._exact_contrasts(
+                x[row], supported
+            )
+
+        # Apply Bayes' theorem using stable log-space normalisation.
+        # Subtracting row maxima preserves relative probabilities
+        # while preventing overflow during exponentiation.
+        with np.errstate(
+            under="ignore", over="raise", invalid="raise", divide="raise"
+        ):
             scores -= np.max(scores, axis=1, keepdims=True)
+
+            # Combine the relative log-likelihood and log-prior.
             scores += self._log_prior
+
             scores -= np.max(scores, axis=1, keepdims=True)
+
+            # Convert posterior log-weights into probabilities and
+            # normalise each observation across candidate histories.
             probabilities = np.exp(scores)
             probabilities /= probabilities.sum(axis=1, keepdims=True)
+
         return probabilities
 
     def iter_predict_proba(
         self, data: ArrayLike, *, batch_size: int = 4096
     ) -> Iterator[FloatArray]:
-        array = self._data(data)
-        size = integer(batch_size, "batch_size", 1)
-        return (self._posterior(array[i : i + size]) for i in range(0, len(array), size))
+        """Generate posterior probability matrices in successive batches.
 
-    def predict_proba(self, data: ArrayLike, *, batch_size: int = 4096) -> FloatArray:
+        Parameters
+        ----------
+        data : array-like of shape (n_observations, n_features)
+            Observed feature measurements. Missing values may be
+            represented by NaN.
+
+        batch_size : int, default=4096
+            Maximum number of observations processed per batch.
+
+        Returns
+        -------
+        Iterator of numpy.ndarray
+            Successive posterior probability matrices with one column
+            per candidate historical hypothesis.
+
+        Notes
+        -----
+        Batch iteration limits intermediate memory usage and avoids
+        allocating the complete posterior output matrix at once.
+        Input data validation or conversion may still require memory.
+        """
+
         array = self._data(data)
         size = integer(batch_size, "batch_size", 1)
+
+        # Evaluate successive observation slices lazily rather than
+        # materialising every posterior probability simultaneously.
+        return (
+            self._posterior(array[i : i + size])
+            for i in range(0, len(array), size)
+        )
+
+    def predict_proba(
+        self, data: ArrayLike, *, batch_size: int = 4096
+    ) -> FloatArray:
+        """Calculate posterior probabilities for all observations.
+
+        Parameters
+        ----------
+        data : array-like of shape (n_observations, n_features)
+            Observed feature measurements used for historical inference.
+
+        batch_size : int, default=4096
+            Maximum number of observations evaluated per batch.
+
+        Returns
+        -------
+        numpy.ndarray of shape (n_observations, n_histories)
+            Posterior probabilities for each candidate history.
+            Each nonempty observation row sums to one within
+            floating-point precision.
+
+        Notes
+        -----
+        When all features are missing, posterior probabilities reduce
+        to the prior distribution.
+
+        The complete output matrix is allocated in memory. Use
+        iter_predict_proba for applications requiring streamed results.
+        """
+
+        array = self._data(data)
+        size = integer(batch_size, "batch_size", 1)
+
+        # Preallocate the complete posterior matrix to avoid
+        # repeated allocation and concatenation of batch outputs.
         result = np.empty((len(array), len(self._names)))
+
+        # Process observations in bounded batches to control
+        # intermediate memory consumption during inference.
         for start in range(0, len(array), size):
-            result[start : start + size] = self._posterior(array[start : start + size])
+            result[start : start + size] = self._posterior(
+                array[start : start + size]
+            )
+
         return result

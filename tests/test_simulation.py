@@ -32,7 +32,7 @@ def test_calibration_and_recovery_under_known_model():
 
 @pytest.mark.parametrize("kwargs", [{"n": -1}, {"n": True}, {"seed": -1}, {"missing_rate": 2}, {"missing_rate": np.nan}, {"missing_rate": [0.1]}])
 def test_invalid_simulation(kwargs):
-    args = dict(n=5)
+    args = {"n": 5}
     args.update(kwargs)
     with pytest.raises(ValueError):
         simulate(ImprintModel([[0]], 1), **args)

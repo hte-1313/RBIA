@@ -31,7 +31,7 @@ def test_log_domain_strength():
     {"strengths": [1]}, {"strengths": [[np.nan]]},
 ])
 def test_invalid_inputs(kwargs):
-    args = dict(baseline=[0], signatures=[[1]], ages=[[1]], decay=1)
+    args = {"baseline": [0], "signatures": [[1]], "ages": [[1]], "decay": 1}
     args.update(kwargs)
     with pytest.raises(ValueError):
         exponential_means(**args)

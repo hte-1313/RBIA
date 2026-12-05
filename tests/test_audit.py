@@ -4,7 +4,12 @@ from itertools import permutations
 import numpy as np
 import pytest
 
-from rbia import ImprintModel, equivalent_histories, exponential_means, prior_sensitivity
+from rbia import (
+    ImprintModel,
+    equivalent_histories,
+    exponential_means,
+    prior_sensitivity,
+)
 
 
 @pytest.mark.parametrize("scale", [1e10, 1e16, 1e100, 1e308])

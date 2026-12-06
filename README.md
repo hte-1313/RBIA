@@ -1,4 +1,4 @@
-# RBIA
+# Reverse Bayesian Imprinting Analysis 
 
 Reverse Bayesian Imprinting Analysis is an experimental Python library for estimating probabilities of explicitly specified historical hypotheses from present-day multivariate observations. It does not require timestamps for the observed rows.
 
